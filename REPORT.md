@@ -56,7 +56,7 @@
 
 ---
 
-## 3. 核心技术发现（踩坑实录）
+## 3. 核心技术发现（问题与语义分析）
 
 ### 3.1 上游 GSIM（`master-2026-12-23-721428c`）内部复位语义与缺陷
 
@@ -137,15 +137,15 @@ L3 实测验证要点：
 
 ---
 
-## 7. 上游 GSIM 缺陷档案与显式规避策略
+## 7. 上游 GSIM 兼容性与显式适配记录
 
-为坚持“上游 `/home/antigravity/gsim` 零修改”原则，所有实锤缺陷与边界契约已独立归档至 [GSIM_UPSTREAM_BUGS.md](file:///home/antigravity/gsim-verilog/GSIM_UPSTREAM_BUGS.md)（附源码行号与未来 PR 最小修复建议）：
+为坚持“上游 `/home/antigravity/gsim` 零修改”原则，所有已知问题与边界契约已独立归档至 [GSIM_UPSTREAM_BUGS.md](file:///home/antigravity/gsim-verilog/GSIM_UPSTREAM_BUGS.md)（附源码行号与未来 PR 最小修复建议）：
 
 | 编号 | 类别 | 上游位置 | 处理方式（零修改上游） | 状态 |
 |---|---|---|---|---|
-| **Bug #1** | 实锤 Bug | `src/cppEmitter.cpp:1307-1334` | `init()` 中 `memset` 指针相减少乘 `sizeof(uint32_t)`（仅清零前 1/4 字节）；全部 C++ 驱动改为 `static S<Top> dut;` 并严格先写后读 | PASS（18/18 + `ServSoc` 40 项 0 误差） |
-| **Bug #2** | 实锤 Bug | `src/mergeNodes.cpp:261-269`、`src/cppEmitter.cpp:359-371,730-742,854-859` | 顶层 `AsyncReset` 仅首拍生效；前端统一降级为 `reg` + `mux(__arst_active, init, q_reg)` | PASS |
-| **Bug #3** | 实锤 Bug | `src/main.cpp:436-438`、`src/replication.cpp:28-30,63-119` | 派生异步复位节点被 `replicationOpt` 误删；同 Bug #2 避开 `SUPER_ASYNC_RESET` | PASS |
+| **Bug #1** | 已知问题 | `src/cppEmitter.cpp:1307-1334` | `init()` 中 `memset` 指针相减少乘 `sizeof(uint32_t)`（仅清零前 1/4 字节）；全部 C++ 驱动改为 `static S<Top> dut;` 并严格先写后读 | PASS（18/18 + `ServSoc` 40 项 0 误差） |
+| **Bug #2** | 已知问题 | `src/mergeNodes.cpp:261-269`、`src/cppEmitter.cpp:359-371,730-742,854-859` | 顶层 `AsyncReset` 仅首拍生效；前端统一降级为 `reg` + `mux(__arst_active, init, q_reg)` | PASS |
+| **Bug #3** | 已知问题 | `src/main.cpp:436-438`、`src/replication.cpp:28-30,63-119` | 派生异步复位节点被 `replicationOpt` 误删；同 Bug #2 避开 `SUPER_ASYNC_RESET` | PASS |
 | **边界 #4** | 输入契约 | `src/AST2Graph.cpp:973-986` vs `1156-1162` | 所有 `write mport` 赋值一律包在 `when en :` 分支内（无条件写包 `when UInt<1>(1) :`） | PASS |
 | **语义 #5** | 设计语义 | `src/cppEmitter.cpp:862-875` | 高有效顶层 `rst` 用 `when rst`；低有效 `rst_n` 用派生 `wire __rst_hi` 接 `regreset`（同时命中 `subReset0()`） | PASS |
 

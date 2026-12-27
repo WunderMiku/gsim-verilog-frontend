@@ -1,7 +1,7 @@
-# 上游 GSIM 已知缺陷与前端/驱动规避档案
+# 上游 GSIM 兼容性与前端/驱动适配记录
 
 > 适用上游版本：`/home/antigravity/gsim`（`master-2026-12-23-721428c`）  
-> 策略声明：上游仓库保持 **零修改**（`git status` 干净），避免改动上游源码引入不可控回归。下列缺陷与未覆盖路径均在路线二前端（[v2fir_pyslang.py](file:///home/antigravity/gsim-verilog/route2_pyslang/v2fir_pyslang.py)）或外围 C++ 测试驱动侧用显式、可审计的方式规避；若未来上游修复或向其提交 PR，可直接以本文档行号与最小修复建议为据。
+> 策略声明：上游仓库保持 **零修改**（`git status` 干净），避免改动上游源码引入不可控回归。下列已知问题与未覆盖路径均在路线二前端（[v2fir_pyslang.py](file:///home/antigravity/gsim-verilog/route2_pyslang/v2fir_pyslang.py)）或外围 C++ 测试驱动侧用显式、可审计的方式适配；若未来上游修复或向其提交 PR，可直接以本文档行号与最小修复建议为据。
 
 ---
 
@@ -9,9 +9,9 @@
 
 | 编号 | 类别 | 上游源码位置 | 影响范围 | 前端 / 驱动处理方式 | 回归验证状态 |
 |---|---|---|---|---|---|
-| **Bug #1** | 实锤 Bug | `src/cppEmitter.cpp:1307-1334` | `init()` 的 `memset` 少乘 `sizeof(uint32_t)`，仅清零前 1/4 字节；栈上 DUT 靠后寄存器与 `memory[]` 含栈垃圾 | 所有差分驱动改用 `static S<Top> dut;`（BSS 零初始化）并附显式注释；内存激励严格先写后读 | PASS（`run_route2.py` 18/18 + `ServSoc` 40 项 `rv32ui-p-*` 全部 0 误差） |
-| **Bug #2** | 实锤 Bug | `src/mergeNodes.cpp:261-269`、`src/cppEmitter.cpp:359-371,730-742,854-859,1091-1093` | 顶层 `input arst : AsyncReset` 仅首拍生效，运行期再拉高不再触发 `subResetN()` | 前端将异步复位降级为 2 态周期精确 `reg q_reg` + `node q_eff = mux(arst_active, init, q_reg)` + `when arst_active` | PASS（`AsyncRstLow` 504 拍 0 误差） |
-| **Bug #3** | 实锤 Bug | `src/main.cpp:436-438`、`src/replication.cpp:28-30,63-119` | 派生异步复位节点被 `replicationOpt` 误删为 `$DUP_1`，导致 `subResetN()` 读取恒 0 死变量 | 同 Bug #2，彻底避开 `SUPER_ASYNC_RESET` | PASS（`AsyncRstLow` 504 拍 0 误差） |
+| **Bug #1** | 已知问题 | `src/cppEmitter.cpp:1307-1334` | `init()` 的 `memset` 少乘 `sizeof(uint32_t)`，仅清零前 1/4 字节；栈上 DUT 靠后寄存器与 `memory[]` 含栈垃圾 | 所有差分驱动改用 `static S<Top> dut;`（BSS 零初始化）并附显式注释；内存激励严格先写后读 | PASS（`run_route2.py` 18/18 + `ServSoc` 40 项 `rv32ui-p-*` 全部 0 误差） |
+| **Bug #2** | 已知问题 | `src/mergeNodes.cpp:261-269`、`src/cppEmitter.cpp:359-371,730-742,854-859,1091-1093` | 顶层 `input arst : AsyncReset` 仅首拍生效，运行期再拉高不再触发 `subResetN()` | 前端将异步复位降级为 2 态周期精确 `reg q_reg` + `node q_eff = mux(arst_active, init, q_reg)` + `when arst_active` | PASS（`AsyncRstLow` 504 拍 0 误差） |
+| **Bug #3** | 已知问题 | `src/main.cpp:436-438`、`src/replication.cpp:28-30,63-119` | 派生异步复位节点被 `replicationOpt` 误删为 `$DUP_1`，导致 `subResetN()` 读取恒 0 死变量 | 同 Bug #2，彻底避开 `SUPER_ASYNC_RESET` | PASS（`AsyncRstLow` 504 拍 0 误差） |
 | **边界 #4** | 未覆盖路径 / 输入契约 | `src/AST2Graph.cpp:973-986` vs `1156-1162` | 顶层 `visitConnect` 不为 `NODE_WRITER` 包装 `OP_WRITE_MEM`，仅 `whenConnect` 执行转换 | 前端发射的所有 `write mport` 写入一律包在 `when en : connect wmp, data` 内（无条件写包 `when UInt<1>(1) :`） | PASS（`RegFile`/`SyncRam`/L3b 全绿） |
 | **语义 #5** | 设计语义对齐 | `src/cppEmitter.cpp:862-875` | `step()` 在 `subStep0()` **之前**调用 `resetAll()`，顶层 `input rst` 直连 `regreset` 会早 1 拍生效 | 同步高有效顶层 `input rst` 用 `when rst` 保持相位一致；同步低有效用派生 `wire __rst_hi` 接 `regreset` 以同时命中 `subReset0()` 与逐拍 0 误差 | PASS（`SyncFsm`/`SyncRstLow` 504 拍 0 误差） |
 

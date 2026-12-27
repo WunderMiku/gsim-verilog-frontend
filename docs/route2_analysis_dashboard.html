@@ -71,7 +71,7 @@
           <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] font-mono">Verilator 5.020 差分</span>
         </div>
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight">GSIM SystemVerilog 前端路线二深度分析报告</h1>
-        <p class="text-sm text-[var(--muted-foreground)]">优势 · 局限性 · 9 大踩坑复盘 · 功能边界 · 456 外部语料库与 SERV / Ibex 实测</p>
+        <p class="text-sm text-[var(--muted-foreground)]">优势 · 局限性 · 9 项关键问题复盘 · 功能边界 · 456 外部语料库与 SERV / Ibex 实测</p>
       </div>
       <div class="flex items-center gap-2 shrink-0 text-xs">
         <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] font-mono tabular-nums">
@@ -89,7 +89,7 @@
       <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="overview" data-active="true">总览与架构</button>
       <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="audit" data-active="false">456 语料库演进</button>
       <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="cores" data-active="false">处理器实测与吞吐</button>
-      <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="issues" data-active="false">开发问题与上游 Bug</button>
+      <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="issues" data-active="false">问题复盘与上游适配</button>
       <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="bounds" data-active="false">功能边界与演进路线</button>
     </nav>
 
@@ -161,7 +161,7 @@
                 <li>复用 <strong class="text-[var(--foreground)]">slang</strong> 工业级 IEEE 1800 解析与 Elaboration</li>
                 <li>字级紧致 IR 直通 <strong class="text-[var(--foreground)]">pattern1/2</strong>、<strong class="text-[var(--foreground)]">subReset0</strong>、<strong class="text-[var(--foreground)]">cmem</strong></li>
                 <li>11 项 Fail-Fast 门禁，杜绝静默错算</li>
-                <li>零侵入规避 GSIM 上游缺陷，无魔改风险</li>
+                <li>零侵入适配 GSIM 上游边界，不改动上游源码</li>
                 <li>1:1 对齐原生 <strong class="text-[var(--foreground)]">C++ slang</strong> 直建 Graph</li>
               </ul>
             </div>
@@ -319,9 +319,9 @@
         <div class="flex gap-1.5 text-xs">
           <button class="issue-filter px-3 py-1.5 rounded border border-[var(--border)] chip-active" data-kind="all">全部 (9)</button>
           <button class="issue-filter px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-kind="upstream">上游 GSIM (5)</button>
-          <button class="issue-filter px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-kind="frontend">前端深坑 (4)</button>
+          <button class="issue-filter px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-kind="frontend">前端问题 (4)</button>
         </div>
-        <span class="text-xs text-[var(--muted-foreground)]">所有上游缺陷均以零修改方式显式规避</span>
+        <span class="text-xs text-[var(--muted-foreground)]">所有上游兼容性边界均以零修改方式显式适配</span>
       </div>
       <div id="issues-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
     </section>
@@ -470,9 +470,9 @@
     };
 
     const issuesData = [
-      { kind: 'upstream', badge: 'Bug #1 · 实锤', title: 'init() memset 少乘 sizeof(uint32_t)', loc: 'src/cppEmitter.cpp:1330,1333', cause: 'uint32_t* 相减得到元素数而非字节数，仅清零前 1/4 字节，末尾 memory[] 残留栈垃圾。', fix: '所有 C++ 驱动改用 static S<Top> dut（BSS 零初始化）并严格先写后读。' },
-      { kind: 'upstream', badge: 'Bug #2 · 实锤', title: '顶层 AsyncReset 仅首拍生效', loc: 'src/cppEmitter.cpp:359-371,854-859', cause: 'resetAll() 跳过 SUPER_ASYNC_RESET，且 set_arst() 未激活自身 supernode。', fix: '降级为 2 态周期精确 reg q_reg + q_eff = mux(arst_active, init, q_reg) + when arst_active。' },
-      { kind: 'upstream', badge: 'Bug #3 · 实锤', title: 'replicationOpt 误删派生异步复位节点', loc: 'src/replication.cpp:28-30,63-119', cause: '未把 resetNode 加入 mustNodes，低有效反相节点被复制为 $DUP_1 导致 subReset0 读恒 0。', fix: '同 Bug #2，彻底避开 SUPER_ASYNC_RESET。' },
+      { kind: 'upstream', badge: '兼容 #1 · 初始化', title: 'init() memset 少乘 sizeof(uint32_t)', loc: 'src/cppEmitter.cpp:1330,1333', cause: 'uint32_t* 相减得到元素数而非字节数，仅清零前 1/4 字节，末尾 memory[] 残留栈垃圾。', fix: '所有 C++ 驱动改用 static S<Top> dut（BSS 零初始化）并严格先写后读。' },
+      { kind: 'upstream', badge: '兼容 #2 · 异步复位', title: '顶层 AsyncReset 仅首拍生效', loc: 'src/cppEmitter.cpp:359-371,854-859', cause: 'resetAll() 跳过 SUPER_ASYNC_RESET，且 set_arst() 未激活自身 supernode。', fix: '降级为 2 态周期精确 reg q_reg + q_eff = mux(arst_active, init, q_reg) + when arst_active。' },
+      { kind: 'upstream', badge: '兼容 #3 · 复位优化', title: 'replicationOpt 误删派生异步复位节点', loc: 'src/replication.cpp:28-30,63-119', cause: '未把 resetNode 加入 mustNodes，低有效反相节点被复制为 $DUP_1 导致 subReset0 读恒 0。', fix: '同 Bug #2，彻底避开 SUPER_ASYNC_RESET。' },
       { kind: 'upstream', badge: '边界 #4 · 契约', title: '顶层 connect 不包装 OP_WRITE_MEM', loc: 'src/AST2Graph.cpp:973-986 vs 1156-1162', cause: '只有 whenConnect 会将 NODE_WRITER 转换为写存储算子。', fix: '所有 write mport 写入一律包在 when en : 分支内（无条件写包 when UInt<1>(1) :）。' },
       { kind: 'upstream', badge: '语义 #5 · 相位', title: 'resetAll() 在 subStep0() 之前执行', loc: 'src/cppEmitter.cpp:862-875', cause: '顶层 input rst 直连 regreset 会比普通输入提前 1 拍生效。', fix: '高有效顶层 rst 用 when rst；低有效 rst_n 用派生 wire __rst_hi 接 regreset（命中 subReset0）。' },
       { kind: 'frontend', badge: '前端 · L3.5', title: 'Block 退出误丢弃外层 local_env', loc: 'v2fir_pyslang.py · lower_comb_block', cause: '内层 begin...end 修改外层变量后直接恢复旧 dict 快照，导致 Crc32 循环更新丢失。', fix: '退出 Block 时仅剔除内层新声明变量，保留外层已有符号的最新 SSA 节点。' },

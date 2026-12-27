@@ -15,9 +15,9 @@
 
 | 文档 | 说明 |
 |---|---|
-| **[ROUTE2_ANALYSIS_REPORT.md](ROUTE2_ANALYSIS_REPORT.md)** | 路线二深度分析报告（优势、局限性、开发踩坑复盘、功能边界与演进路线） |
+| **[ROUTE2_ANALYSIS_REPORT.md](ROUTE2_ANALYSIS_REPORT.md)** | 路线二深度分析报告（优势、局限性、开发问题复盘、功能边界与演进路线） |
 | **[docs/route2_analysis_dashboard.html](docs/route2_analysis_dashboard.html)** | 交互式可视化分析看板（下载后浏览器直接打开，支持亮/暗主题与 5 个交互视图） |
-| [GSIM_UPSTREAM_BUGS.md](GSIM_UPSTREAM_BUGS.md) | 上游 GSIM 实锤缺陷（Bug #1/#2/#3）与输入契约/相位语义规避档案 |
+| [GSIM_UPSTREAM_BUGS.md](GSIM_UPSTREAM_BUGS.md) | 上游 GSIM 兼容性说明、已知问题（#1–#3）与前端/驱动适配记录 |
 | [IR_ALIGNMENT.md](IR_ALIGNMENT.md) | 双边 FIRRTL 3.3.0 IR 生成与消费对齐规范（§1–§8） |
 | [CPP_PORT_SPEC.md](CPP_PORT_SPEC.md) | 原生 C++ `slang` 迁移规格蓝图与不变量契约（§1–§5） |
 | [SV_SUPPORT_MATRIX.md](SV_SUPPORT_MATRIX.md) | 456 用例 SV 特性支持矩阵与三阶段演进明细（§1–§7） |

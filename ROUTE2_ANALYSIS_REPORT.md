@@ -57,14 +57,14 @@ flowchart LR
 1. **工业级 SV 前端语义复用**：`slang` 提供标准 IEEE 1800-2017/2023 解析、宏预处理、参数化 Elaboration、`generate` 展开与完整类型推导，避免了自研 SV 解析器或经 `sv2v` 降维丢失结构化语义的代价。
 2. **字级紧致 IR 直通 GSIM 优化**：生成的 FIRRTL 体积比路线一缩小 **2.3×–3.1×**，别名冗余降低 **4×–11×**；算子与 Chisel 高度同构，直接命中 GSIM 原生 `checkPattern1`（`dshl(1, sh)`）、`checkPattern2`（拼接等值）、`subReset0()` 与 `cmem` 优化路径。
 3. **语义严格性与 Fail-Fast 诊断**：默认严格 2 态单时钟语义，所有不可综合/危险行为（锁存器、组合环、`inout`、4 态/`inside` `x/z`、多写口存储、无驱动信号）均在前端显式阻断，杜绝静默错算或后端莫名崩溃。
-4. **上游零侵入兼容性**：面对 GSIM 现有缺陷与未覆盖路径，全部在前端 IR 契约层与外围驱动层以显式、可审计方式规避（详见 [GSIM_UPSTREAM_BUGS.md](GSIM_UPSTREAM_BUGS.md)），不承担魔改上游的回归风险。
+4. **上游零侵入兼容性**：面对 GSIM 现有兼容性边界与未覆盖路径，全部在前端 IR 契约层与外围驱动层以显式、可审计方式适配（详见 [GSIM_UPSTREAM_BUGS.md](GSIM_UPSTREAM_BUGS.md)），避免改动上游源码引入回归风险。
 5. **平滑迁回原生 C++ `slang`**：Python 原型已完成数据结构、算法、门禁与不变量收敛（参见 [CPP_PORT_SPEC.md](CPP_PORT_SPEC.md)），迁入 C++ `slang` 后可直接构建 `gsim::Graph`，消除 Python import（~28 ms）与 FIRRTL 文本序列化/重解析开销。
 
 ---
 
 ## 4. 开发中遇到的关键问题与根因复盘
 
-### 4.1 上游 GSIM（`master-2026-12-23-721428c`）缺陷与契约（5 项）
+### 4.1 上游 GSIM（`master-2026-12-23-721428c`）兼容性与契约（5 项）
 
 | 编号 | 位置与根因 | 现象 | 零修改规避方案 |
 |---|---|---|---|
@@ -74,7 +74,7 @@ flowchart LR
 | **边界 #4** | `src/AST2Graph.cpp:973-986` vs `1156-1162`：仅 `whenConnect` 将 `NODE_WRITER` 包装为 `OP_WRITE_MEM` | 顶层无条件 `connect wmp, data` 无法写入存储 | 前端所有 `write mport` 一律包在 `when en :` 内（无条件写包 `when UInt<1>(1) :`） |
 | **语义 #5** | `src/cppEmitter.cpp:862-875`：`step()` 在 `subStep0()` **之前**调用 `resetAll()` | 顶层 `input rst` 直连 `regreset` 会提前 1 拍生效 | 高有效顶层 `rst` 用 `when rst`；低有效 `rst_n` 用派生 `wire __rst_hi` 接 `regreset`（同时命中 `subReset0()` 与 0 误差） |
 
-### 4.2 前端自身典型深坑与根治方案（4 项）
+### 4.2 前端实现中的典型问题与根治方案（4 项）
 
 1. **`StatementKind.Block` 退出时误丢弃外层 `local_env`**（L3.5 `Crc32`）：内层 `begin...end` 修改了外层声明的局部变量，原逻辑直接恢复旧 `dict` 快照导致更新丢失。**根治**：仅剔除内层新声明变量，保留外层已有符号的最新 SSA 节点。
 2. **`UnbasedUnsizedIntegerLiteral` `'0`/`'1` 字符串子串误判**（L4b `IbexSoc`）：原 4 处检查（`check_expr_4state`、`try_eval_const_int`、`_lower_sarr_elem_rhs`、`lower_expr`）用 `"1" in str(svint)` 判断全 1，导致 `1'b0`（含字符 `'1'`）被误判为全 1、`8'd255`/`32'd4294967295` 漏判为 `0`。**根治**：新增 `_unbased_lit_is_ones()` 统一改用 `SVInt.hasUnknown` / `countZs()` / `countOnes()`；修复后 `IbexSoc` 立即从 **0/40 → 30/40 PASS**。
@@ -166,4 +166,4 @@ flowchart LR
 
 1. **Phase A — C++ `slang` 原生迁移（最高优先级）**：依据 [CPP_PORT_SPEC.md](CPP_PORT_SPEC.md) 将 6-Pass Lowering 以 C++20 迁入 `slang` 库，直建 `gsim::Graph`（绕过 FIRRTL 文本），同时将组合 DAG 的 Tarjan DFS 改为显式栈以根治深层递归（消除剩余 1 项栈深 `CRASH`）。
 2. **Phase B — 补齐现代 SV 关键缺口**：实现 `InterfacePortSymbol` / `modport` 展平与有限跨模块层次引用（覆盖剩余 11 项高价值用例）；评估为多写口存储增加显式多端口 `cmem` 或优先级展开策略。
-3. **Phase C — L5 超大核实战与上游反哺**：接入 `stuCore` / Rocket / BOOM 等大规模设计验证端到端吞吐与编译速度；将 [GSIM_UPSTREAM_BUGS.md](GSIM_UPSTREAM_BUGS.md) 中已实锤的 Bug #1/#2/#3 整理为最小复现 PR 反馈上游 GSIM。
+3. **Phase C — L5 超大核实战与上游反哺**：接入 `stuCore` / Rocket / BOOM 等大规模设计验证端到端吞吐与编译速度；将 [GSIM_UPSTREAM_BUGS.md](GSIM_UPSTREAM_BUGS.md) 中记录的 #1/#2/#3 问题整理为最小复现 PR 反馈上游 GSIM。
