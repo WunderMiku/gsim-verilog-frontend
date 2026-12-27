@@ -75,3 +75,8 @@ python3 run_l4b_ibex.py error
 # 4. 外部 456 用例 SV 语料库审计
 python3 run_sv_audit.py
 ```
+
+## 许可证与第三方声明
+
+- 本仓库原创代码与文档采用 **木兰宽松许可证，第 2 版（Mulan PSL v2）**，详见 [LICENSE](LICENSE)。
+- 所有外部工具、依赖库与测试语料库的许可证及使用声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
