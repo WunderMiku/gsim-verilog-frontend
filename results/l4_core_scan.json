@@ -1,0 +1,44 @@
+[
+  {
+    "name": "serv_rf_top_default",
+    "top": "serv_rf_top",
+    "files_count": 17,
+    "extra_args": [],
+    "status": "FAIL_FE",
+    "error": "[FOUR_STATE_ERROR] serv_rf_ram__width2_csr_regs4_depth576: 4-state literal '1'bx' is forbidden",
+    "full_error": "[FOUR_STATE_ERROR] serv_rf_ram__width2_csr_regs4_depth576: 4-state literal '1'bx' is forbidden"
+  },
+  {
+    "name": "serv_synth_wrapper_no_csr",
+    "top": "serv_synth_wrapper",
+    "files_count": 12,
+    "extra_args": [
+      "-P",
+      "WITH_CSR=0"
+    ],
+    "status": "PASS",
+    "fir_lines": 1189,
+    "timing": {
+      "import_pyslang_ms": 28.657,
+      "parse_ms": 5.46,
+      "lower_ms": 35.521,
+      "pure_ms": 40.981,
+      "total_ms": 79.583
+    },
+    "no_loop": 2,
+    "final_nodes": 126,
+    "super_nodes": 8
+  },
+  {
+    "name": "picorv32_synthesis",
+    "top": "picorv32",
+    "files_count": 1,
+    "extra_args": [
+      "-D",
+      "SYNTHESIS"
+    ],
+    "status": "FAIL_FE",
+    "error": "[FOUR_STATE_ERROR] picorv32: 4-state literal '32'dx' is forbidden",
+    "full_error": "[FOUR_STATE_ERROR] picorv32: 4-state literal '32'dx' is forbidden"
+  }
+]

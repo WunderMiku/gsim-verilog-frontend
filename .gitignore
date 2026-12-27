@@ -1,0 +1,13 @@
+build/
+ext_tests/
+tools/
+scratch_probes/
+__pycache__/
+*.pyc
+*.pyo
+*.o
+*.a
+*.so
+*.elf
+*.bin
+.DS_Store

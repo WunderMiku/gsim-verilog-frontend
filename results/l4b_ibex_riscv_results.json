@@ -1,0 +1,451 @@
+{
+  "build": {
+    "x_assign": "error",
+    "fir_lines": 9086,
+    "fe_wall_ms": 587.6,
+    "fe_timing": {
+      "import_pyslang_ms": 29.851,
+      "parse_ms": 40.48,
+      "lower_ms": 353.194,
+      "pure_ms": 393.674,
+      "total_ms": 434.782
+    },
+    "no_loop": 2,
+    "init_nodes": 8044,
+    "final_nodes": 630,
+    "super_nodes": 64,
+    "dead_removed": 1473,
+    "alias_removed": 1573,
+    "gsim_emit_ms": 728
+  },
+  "summary": {
+    "pass": 40,
+    "skip": 3,
+    "fail": 0,
+    "total": 43
+  },
+  "tests": [
+    {
+      "test": "rv32ui-p-simple",
+      "status": "PASS",
+      "cycles": 8,
+      "tohost": 1,
+      "words": 38,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-add",
+      "status": "PASS",
+      "cycles": 464,
+      "tohost": 1,
+      "words": 358,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-addi",
+      "status": "PASS",
+      "cycles": 223,
+      "tohost": 1,
+      "words": 208,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-and",
+      "status": "PASS",
+      "cycles": 484,
+      "tohost": 1,
+      "words": 348,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-andi",
+      "status": "PASS",
+      "cycles": 179,
+      "tohost": 1,
+      "words": 158,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-auipc",
+      "status": "PASS",
+      "cycles": 29,
+      "tohost": 1,
+      "words": 64,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-beq",
+      "status": "PASS",
+      "cycles": 312,
+      "tohost": 1,
+      "words": 222,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-bge",
+      "status": "PASS",
+      "cycles": 348,
+      "tohost": 1,
+      "words": 246,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-bgeu",
+      "status": "PASS",
+      "cycles": 373,
+      "tohost": 1,
+      "words": 259,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-blt",
+      "status": "PASS",
+      "cycles": 312,
+      "tohost": 1,
+      "words": 222,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-bltu",
+      "status": "PASS",
+      "cycles": 337,
+      "tohost": 1,
+      "words": 235,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-bne",
+      "status": "PASS",
+      "cycles": 316,
+      "tohost": 1,
+      "words": 223,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-jal",
+      "status": "PASS",
+      "cycles": 26,
+      "tohost": 1,
+      "words": 67,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-jalr",
+      "status": "PASS",
+      "cycles": 99,
+      "tohost": 1,
+      "words": 107,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-lb",
+      "status": "PASS",
+      "cycles": 234,
+      "tohost": 1,
+      "words": 196,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-lbu",
+      "status": "PASS",
+      "cycles": 234,
+      "tohost": 1,
+      "words": 196,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-lh",
+      "status": "PASS",
+      "cycles": 250,
+      "tohost": 1,
+      "words": 260,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-lhu",
+      "status": "PASS",
+      "cycles": 259,
+      "tohost": 1,
+      "words": 260,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-lw",
+      "status": "PASS",
+      "cycles": 264,
+      "tohost": 1,
+      "words": 260,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-lui",
+      "status": "PASS",
+      "cycles": 34,
+      "tohost": 1,
+      "words": 70,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-or",
+      "status": "PASS",
+      "cycles": 487,
+      "tohost": 1,
+      "words": 351,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-ori",
+      "status": "PASS",
+      "cycles": 186,
+      "tohost": 1,
+      "words": 165,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-sb",
+      "status": "PASS",
+      "cycles": 488,
+      "tohost": 1,
+      "words": 324,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-sh",
+      "status": "PASS",
+      "cycles": 541,
+      "tohost": 1,
+      "words": 392,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-sw",
+      "status": "PASS",
+      "cycles": 548,
+      "tohost": 1,
+      "words": 396,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-sll",
+      "status": "PASS",
+      "cycles": 492,
+      "tohost": 1,
+      "words": 386,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-slli",
+      "status": "PASS",
+      "cycles": 222,
+      "tohost": 1,
+      "words": 207,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-slt",
+      "status": "PASS",
+      "cycles": 458,
+      "tohost": 1,
+      "words": 352,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-slti",
+      "status": "PASS",
+      "cycles": 218,
+      "tohost": 1,
+      "words": 203,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-sltiu",
+      "status": "PASS",
+      "cycles": 218,
+      "tohost": 1,
+      "words": 203,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-sltu",
+      "status": "PASS",
+      "cycles": 458,
+      "tohost": 1,
+      "words": 352,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-sra",
+      "status": "PASS",
+      "cycles": 511,
+      "tohost": 1,
+      "words": 405,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-srai",
+      "status": "PASS",
+      "cycles": 237,
+      "tohost": 1,
+      "words": 220,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-srl",
+      "status": "PASS",
+      "cycles": 505,
+      "tohost": 1,
+      "words": 399,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-srli",
+      "status": "PASS",
+      "cycles": 231,
+      "tohost": 1,
+      "words": 214,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-sub",
+      "status": "PASS",
+      "cycles": 456,
+      "tohost": 1,
+      "words": 350,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-xor",
+      "status": "PASS",
+      "cycles": 486,
+      "tohost": 1,
+      "words": 350,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-xori",
+      "status": "PASS",
+      "cycles": 188,
+      "tohost": 1,
+      "words": 167,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-fence",
+      "status": "SKIP",
+      "reason": "requires fence ordering semantics"
+    },
+    {
+      "test": "rv32ui-p-fence_i",
+      "status": "SKIP",
+      "reason": "requires Zifencei instruction-fetch flush (no ICache)"
+    },
+    {
+      "test": "rv32ui-p-ma_data",
+      "status": "SKIP",
+      "reason": "Ibex handles misaligned load/store in HW or traps via CSR mtvec (skipping in minimal CSR-less harness)"
+    },
+    {
+      "test": "rv32ui-p-ld_st",
+      "status": "PASS",
+      "cycles": 1318,
+      "tohost": 1,
+      "words": 1044,
+      "mismatches": 0
+    },
+    {
+      "test": "rv32ui-p-st_ld",
+      "status": "PASS",
+      "cycles": 550,
+      "tohost": 1,
+      "words": 532,
+      "mismatches": 0
+    }
+  ],
+  "bench_o3": [
+    {
+      "test": "rv32ui-p-add",
+      "reps": 87,
+      "gsim": {
+        "cycles": 40368,
+        "reps": 87,
+        "ms": 48.138,
+        "khz": 838.59,
+        "valid": 1,
+        "tohost": 1
+      },
+      "verilator": {
+        "cycles": 40281,
+        "reps": 87,
+        "ms": 67.342,
+        "khz": 598.16,
+        "valid": 1,
+        "tohost": 1
+      },
+      "gsim_over_verilator": 1.4
+    },
+    {
+      "test": "rv32ui-p-sll",
+      "reps": 87,
+      "gsim": {
+        "cycles": 42804,
+        "reps": 87,
+        "ms": 53.284,
+        "khz": 803.31,
+        "valid": 1,
+        "tohost": 1
+      },
+      "verilator": {
+        "cycles": 42717,
+        "reps": 87,
+        "ms": 61.805,
+        "khz": 691.16,
+        "valid": 1,
+        "tohost": 1
+      },
+      "gsim_over_verilator": 1.16
+    },
+    {
+      "test": "rv32ui-p-lw",
+      "reps": 91,
+      "gsim": {
+        "cycles": 24024,
+        "reps": 91,
+        "ms": 36.178,
+        "khz": 664.05,
+        "valid": 1,
+        "tohost": 1
+      },
+      "verilator": {
+        "cycles": 23933,
+        "reps": 91,
+        "ms": 67.264,
+        "khz": 355.8,
+        "valid": 1,
+        "tohost": 1
+      },
+      "gsim_over_verilator": 1.87
+    },
+    {
+      "test": "rv32ui-p-ld_st",
+      "reps": 73,
+      "gsim": {
+        "cycles": 96214,
+        "reps": 73,
+        "ms": 95.724,
+        "khz": 1005.12,
+        "valid": 1,
+        "tohost": 1
+      },
+      "verilator": {
+        "cycles": 96141,
+        "reps": 73,
+        "ms": 69.586,
+        "khz": 1381.62,
+        "valid": 1,
+        "tohost": 1
+      },
+      "gsim_over_verilator": 0.73
+    }
+  ],
+  "bench_o3_note": "Measured sequentially on idle CPU after child-input atomic slice read fix."
+}

@@ -1,0 +1,387 @@
+{
+  "before_status": {
+    "NO_TOP": 7,
+    "PASS": 279,
+    "REJECT": 87,
+    "TODO": 83
+  },
+  "after_status": {
+    "NO_TOP": 7,
+    "PASS": 311,
+    "REJECT": 77,
+    "TODO": 61
+  },
+  "before_sub_status": {
+    "NO_TOP": 7,
+    "PASS": 279,
+    "REJECT": 87,
+    "TODO(CRASH)": 6,
+    "TODO(GSIM_IR)": 10,
+    "TODO(SLANG_DIAG)": 15,
+    "TODO(TIMEOUT)": 1,
+    "TODO(UNSUPPORTED)": 51
+  },
+  "after_sub_status": {
+    "NO_TOP": 7,
+    "PASS": 311,
+    "REJECT": 77,
+    "TODO(CRASH)": 4,
+    "TODO(SLANG_DIAG)": 15,
+    "TODO(UNSUPPORTED)": 42
+  },
+  "by_corpus": {
+    "sv-tests": {
+      "before": {
+        "NO_TOP": 6,
+        "PASS": 153,
+        "REJECT": 27,
+        "TODO": 14
+      },
+      "after": {
+        "NO_TOP": 6,
+        "PASS": 167,
+        "REJECT": 18,
+        "TODO": 9
+      }
+    },
+    "yosys/simple": {
+      "before": {
+        "PASS": 55,
+        "REJECT": 26,
+        "TODO": 13
+      },
+      "after": {
+        "PASS": 61,
+        "REJECT": 25,
+        "TODO": 8
+      }
+    },
+    "yosys/memories": {
+      "before": {
+        "PASS": 14,
+        "REJECT": 4,
+        "TODO": 2
+      },
+      "after": {
+        "PASS": 14,
+        "REJECT": 4,
+        "TODO": 2
+      }
+    },
+    "verilator": {
+      "before": {
+        "NO_TOP": 1,
+        "PASS": 57,
+        "REJECT": 30,
+        "TODO": 54
+      },
+      "after": {
+        "NO_TOP": 1,
+        "PASS": 69,
+        "REJECT": 30,
+        "TODO": 42
+      }
+    }
+  },
+  "transitions": {
+    "TODO -> PASS": 24,
+    "REJECT -> PASS": 8,
+    "REJECT -> TODO": 5,
+    "TODO -> REJECT": 3
+  },
+  "gained_pass": [
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-11/simple/11.4.13--simple_set_member-sim.sv",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unsupported expression kind ExpressionKind.Inside"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-12/12.7.3--foreach-synth.sv",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "memory initializer on '<X>' unsupported"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-5/5.11-arrays-key-index.sv",
+      "before": "TODO(CRASH)",
+      "before_sig": "AttributeError: '<X>' object has no attribute '<X>' @ File \"/home/antigravity/gsim-verilog/route2_pyslang/v2fir_pyslang."
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-5/5.11-arrays-replication.sv",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "multi-dim or non-packed array '<X>' unsupported in L3"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-5/5.11-arrays.sv",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "multi-dim or non-packed array '<X>' unsupported in L3"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-7/arrays/associative/integral.sv",
+      "before": "REJECT",
+      "before_sig": "[MULTI_CLK_ERROR] memory without clock"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-7/arrays/associative/other.sv",
+      "before": "REJECT",
+      "before_sig": "[MULTI_CLK_ERROR] memory without clock"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-7/arrays/associative/wildcard.sv",
+      "before": "REJECT",
+      "before_sig": "[MULTI_CLK_ERROR] memory without clock"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-7/arrays/dynamic/basic.sv",
+      "before": "REJECT",
+      "before_sig": "[MULTI_CLK_ERROR] memory without clock"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-7/arrays/multidimensional/basic.sv",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "multi-dim or non-packed array '<X>' unsupported in L3"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-7/arrays/multidimensional/multi.sv",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "multi-dim or non-packed array '<X>' unsupported in L3"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-7/arrays/unpacked/basic.sv",
+      "before": "REJECT",
+      "before_sig": "[MULTI_CLK_ERROR] memory without clock"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-7/memories/basic.sv",
+      "before": "REJECT",
+      "before_sig": "[MULTI_CLK_ERROR] memory without clock"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-7/queues/basic.sv",
+      "before": "REJECT",
+      "before_sig": "[MULTI_CLK_ERROR] memory without clock"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_array_sel_wide.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unpacked array port '<X>' unsupported in L3"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_dfg_3872.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unsupported binary op BinaryOperator.Power"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_initarray_nonarray.v",
+      "before": "TODO(CRASH)",
+      "before_sig": "AttributeError: '<X>' object has no attribute '<X>' @ File \"/home/antigravity/gsim-verilog/route2_pyslang/v2fir_pyslang."
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_inside2.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unsupported expression kind ExpressionKind.Inside"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_math_wallace_mul.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "combinational write to memory '<X>' is forbidden"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_mem_multi_io2.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unpacked array port '<X>' unsupported in L3"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_param_sel_range1.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "async reset branch must assign constants"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_param_type2.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unresolved signal symbol '<X>'"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_premit_rw.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unsupported LHS select base MemberAccessExpression"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_slice_cond.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "multi-dim or non-packed array '<X>' unsupported in L3"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_struct_nest.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unsupported expression kind ExpressionKind.MemberAccess"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_var_pinsizes.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unpacked array port '<X>' unsupported in L3"
+    },
+    {
+      "corpus": "yosys/simple",
+      "rel": "tests/simple/constmuldivmod.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unsupported binary op BinaryOperator.Divide"
+    },
+    {
+      "corpus": "yosys/simple",
+      "rel": "tests/simple/constpower.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unsupported binary op BinaryOperator.Power"
+    },
+    {
+      "corpus": "yosys/simple",
+      "rel": "tests/simple/mem2reg.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "combinational write to memory '<X>' is forbidden"
+    },
+    {
+      "corpus": "yosys/simple",
+      "rel": "tests/simple/memwr_port_connection.sv",
+      "before": "REJECT",
+      "before_sig": "[MULTI_CLK_ERROR] memory without clock"
+    },
+    {
+      "corpus": "yosys/simple",
+      "rel": "tests/simple/multiplier.v",
+      "before": "TODO(CRASH)",
+      "before_sig": "KeyError: '<X>' @ File \"/home/antigravity/gsim-verilog/route2_pyslang/v2fir_pyslang.py\", line 1121, in parse_lhs_targets"
+    },
+    {
+      "corpus": "yosys/simple",
+      "rel": "tests/simple/operators.v",
+      "before": "TODO(UNSUPPORTED)",
+      "before_sig": "unsupported binary op BinaryOperator.Divide"
+    }
+  ],
+  "lost_pass": [],
+  "old_gsim_ir_fate": [
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-5/5.6.1--nonescaped-access.sv",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] identifiers: signal 'cpu3' is read without any driver"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-6/6.24.3--bitstream_cast.sv",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] top: signal 's' is read without any driver"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_assigndly_task.v",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] t: signal 'q_' is read without any driver"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_bitsel_over32.v",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] t: signal 'slv_req_i_w_data' is read without any driver"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_const_sel_sel_extend.v",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] t: signal 'array' is read without any driver"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_func_lib_sub.v",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] BreadAddrDP: signal 'wxxzgd' is read without any driver"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_gate_dedupe_func.v",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] jtcop_bac06: signal 'mode__e0' is read without any driver"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_gate_elim_cycle.v",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] A: signal 'ci' is read without any driver"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_gate_inline_wide_noexclude_sel.v",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] always_inline: signal 'a' is read without any driver"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_inst_nansi_param.v",
+      "after": "TODO(UNSUPPORTED)",
+      "after_msg": "[UNDRIVEN_SIGNAL_ERROR] t: signal 'i' is read without any driver"
+    }
+  ],
+  "old_crash_fate": [
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-25/25.3-interface.sv",
+      "after": "TODO(CRASH)",
+      "after_msg": "AttributeError: 'pyslang.pyslang.ast.InterfacePortSymbol' object has no attribute 'direction'"
+    },
+    {
+      "corpus": "sv-tests",
+      "rel": "tests/chapter-5/5.11-arrays-key-index.sv",
+      "after": "PASS",
+      "after_msg": "OK"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_initarray_nonarray.v",
+      "after": "PASS",
+      "after_msg": "OK"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_interface_ar2a.v",
+      "after": "TODO(CRASH)",
+      "after_msg": "AttributeError: 'pyslang.pyslang.ast.InterfacePortSymbol' object has no attribute 'direction'"
+    },
+    {
+      "corpus": "verilator",
+      "rel": "test_regress/t/t_interface_ar2b.v",
+      "after": "TODO(CRASH)",
+      "after_msg": "AttributeError: 'pyslang.pyslang.ast.InterfacePortSymbol' object has no attribute 'direction'"
+    },
+    {
+      "corpus": "yosys/simple",
+      "rel": "tests/simple/multiplier.v",
+      "after": "PASS",
+      "after_msg": "OK"
+    }
+  ]
+}

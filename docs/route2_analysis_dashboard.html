@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GSIM 路线二深度分析看板 — pyslang → FIRRTL → GSIM</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --code-foreground: #0369a1;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --chart-1: #2563eb;
+      --chart-2: #0891b2;
+      --chart-3: #7c3aed;
+      --chart-4: #ea580c;
+      --chart-5: #db2777;
+      --chart-6: #64748b;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #7dd3fc;
+      --primary: #60a5fa;
+      --primary-foreground: #0f172a;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --chart-1: #60a5fa;
+      --chart-2: #22d3ee;
+      --chart-3: #a78bfa;
+      --chart-4: #fb923c;
+      --chart-5: #f472b6;
+      --chart-6: #94a3b8;
+    }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  </style>
+  <style>
+    .tab-btn[data-active="true"] {
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .bar-anim { transition: width 0.35s ease, height 0.35s ease, opacity 0.2s ease; }
+    .chip-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-w-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 min-w-0">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+          <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] font-mono">gsim@721428c 零修改</span>
+          <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] font-mono">pyslang 12.3 → FIRRTL 3.3.0</span>
+          <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] font-mono">Verilator 5.020 差分</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">GSIM SystemVerilog 前端路线二深度分析报告</h1>
+        <p class="text-sm text-[var(--muted-foreground)]">优势 · 局限性 · 9 大踩坑复盘 · 功能边界 · 456 外部语料库与 SERV / Ibex 实测</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 text-xs">
+        <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] font-mono tabular-nums">
+          上游修改: <strong class="text-[var(--success)]">0 行</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] font-mono tabular-nums">
+          后端断言: <strong class="text-[var(--success)]">0 项</strong>
+        </span>
+        <button id="theme-toggle" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] cursor-pointer">切换暗色/亮色</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] -mb-1" role="tablist">
+      <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="overview" data-active="true">总览与架构</button>
+      <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="audit" data-active="false">456 语料库演进</button>
+      <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="cores" data-active="false">处理器实测与吞吐</button>
+      <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="issues" data-active="false">开发问题与上游 Bug</button>
+      <button class="tab-btn px-3.5 py-2.5 text-sm border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" data-tab="bounds" data-active="false">功能边界与演进路线</button>
+    </nav>
+
+    <!-- Tab 1: Overview & Architecture -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">L0–L3SV + 门禁</div>
+          <div class="text-2xl font-bold tabular-nums text-[var(--success)]">21+12</div>
+          <div class="text-xs text-[var(--muted-foreground)]">全绿 · 7 项保留 cmem</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">L4a ServSoc</div>
+          <div class="text-2xl font-bold tabular-nums">40/40</div>
+          <div class="text-xs text-[var(--muted-foreground)]">7.4–9.7 MHz (0.97–1.04×)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">L4b IbexSoc</div>
+          <div class="text-2xl font-bold tabular-nums">40/40</div>
+          <div class="text-xs text-[var(--muted-foreground)]">严格模式 · 最高 1.87×</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">可综合子集通过率</div>
+          <div class="text-2xl font-bold tabular-nums text-[var(--primary)]">83.6%</div>
+          <div class="text-xs text-[var(--muted-foreground)]">311 / 372 (总 456 零退化)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1 col-span-2 lg:col-span-1">
+          <div class="text-xs text-[var(--muted-foreground)]">上游 GSIM 断言</div>
+          <div class="text-2xl font-bold tabular-nums text-[var(--success)]">10 → 0</div>
+          <div class="text-xs text-[var(--muted-foreground)]">TODO(GSIM_IR) 正式清零</div>
+        </div>
+      </div>
+
+      <!-- Interactive Pipeline -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">路线二 6-Pass 编译流水线（点击节点查看职责与关键契约）</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">全链路无上游源码改动</span>
+        </div>
+        <div class="overflow-x-auto pb-1">
+          <div id="pipeline-nodes" class="flex items-stretch gap-2 min-w-[780px]"></div>
+        </div>
+        <div id="pipeline-detail" class="p-3 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs space-y-1.5"></div>
+      </div>
+
+      <!-- Route 1 vs Route 2 + Pros/Cons -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">路线一 (sv2v+Yosys 0.33) vs 路线二 (pyslang) 量化对比</h2>
+            <select id="r12-metric" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">
+              <option value="fir">FIRRTL 行数（越少越紧致）</option>
+              <option value="init">初始 IR 节点数</option>
+              <option value="alias">消除 alias 冗余数</option>
+              <option value="gsim">GSIM 编译耗时 (ms)</option>
+            </select>
+          </div>
+          <div id="r12-chart" class="space-y-3"></div>
+          <p class="text-xs text-[var(--muted-foreground)]">路线二 FIRRTL 体积缩小 <strong>2.3×–3.1×</strong>，别名冗余降低 <strong>4×–11×</strong>，GSIM 编译快 <strong>6×–12×</strong>，且 <code class="font-mono text-[var(--code-foreground)]">SyncRstLow</code> 直接命中 <code class="font-mono text-[var(--code-foreground)]">subReset0()</code>。</p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+          <h2 class="text-sm font-semibold">核心优势 vs 客观局限性</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--content)] space-y-1.5">
+              <div class="font-semibold text-[var(--success)]">核心优势（为什么选路线二）</div>
+              <ul class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+                <li>复用 <strong class="text-[var(--foreground)]">slang</strong> 工业级 IEEE 1800 解析与 Elaboration</li>
+                <li>字级紧致 IR 直通 <strong class="text-[var(--foreground)]">pattern1/2</strong>、<strong class="text-[var(--foreground)]">subReset0</strong>、<strong class="text-[var(--foreground)]">cmem</strong></li>
+                <li>11 项 Fail-Fast 门禁，杜绝静默错算</li>
+                <li>零侵入规避 GSIM 上游缺陷，无魔改风险</li>
+                <li>1:1 对齐原生 <strong class="text-[var(--foreground)]">C++ slang</strong> 直建 Graph</li>
+              </ul>
+            </div>
+            <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--content)] space-y-1.5">
+              <div class="font-semibold text-[var(--warning)]">当前局限性（需要清醒认识）</div>
+              <ul class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+                <li>暂不支持 <strong class="text-[var(--foreground)]">interface / modport</strong> 与跨模块层次引用</li>
+                <li>仅限 2 态单时钟、单写口 <strong class="text-[var(--foreground)]">cmem</strong>（无 CDC/inout）</li>
+                <li>Python 层存在 ~28ms import 及文本序列化开销</li>
+                <li>Tarjan DFS 仍有 1 项超 Python 栈深</li>
+                <li>依赖前端/驱动规避上游 GSIM 固有 Bug</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: 456 SV Corpus Audit Evolution -->
+    <section id="tab-audit" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">456 外部 SV 语料库三阶段演进（基线 → P0 → M1–M4）</h2>
+            <select id="corpus-filter" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">
+              <option value="all">全部语料库 (456)</option>
+              <option value="sv-tests">sv-tests (200)</option>
+              <option value="yosys/simple">yosys/simple (94)</option>
+              <option value="yosys/memories">yosys/memories (20)</option>
+              <option value="verilator/t">verilator/t (142)</option>
+            </select>
+          </div>
+          <div id="audit-evo-chart" class="w-full overflow-x-auto"></div>
+          <div class="flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)]">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--success)] inline-block"></span>PASS</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--warning)] inline-block"></span>TODO (缺口/门禁)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-4)] inline-block"></span>REJECT (明确拒绝)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--muted-foreground)] inline-block"></span>NO_TOP</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+          <h2 class="text-sm font-semibold">P0 → M1–M4 状态净迁移（lost_pass = 0）</h2>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between p-2 rounded border border-[var(--border)] bg-[var(--content)]"><span>TODO → PASS</span><strong class="font-mono text-[var(--success)]">+24</strong></div>
+            <div class="flex justify-between p-2 rounded border border-[var(--border)] bg-[var(--content)]"><span>REJECT → PASS（死分支/类型解包）</span><strong class="font-mono text-[var(--success)]">+8</strong></div>
+            <div class="flex justify-between p-2 rounded border border-[var(--border)] bg-[var(--content)]"><span>TODO(GSIM_IR) 后端断言</span><strong class="font-mono text-[var(--success)]">10 → 0</strong></div>
+            <div class="flex justify-between p-2 rounded border border-[var(--border)] bg-[var(--content)]"><span>TODO(CRASH) 崩溃项</span><strong class="font-mono text-[var(--primary)]">6 → 4</strong></div>
+            <div class="flex justify-between p-2 rounded border border-[var(--border)] bg-[var(--content)]"><span>TODO(TIMEOUT) 超时项</span><strong class="font-mono text-[var(--success)]">1 → 0</strong></div>
+            <div class="flex justify-between p-2 rounded border border-[var(--border)] bg-[var(--content)]"><span>PASS → 其他（回归退化）</span><strong class="font-mono text-[var(--success)]">0</strong></div>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">剔除 77 项明确门禁 <code class="font-mono">REJECT</code> 与 7 项 <code class="font-mono">NO_TOP</code> 后，有效可综合子集达 <strong>311 / 372 = 83.6%</strong>。</p>
+        </div>
+      </div>
+
+      <!-- Remaining 61 TODO breakdown -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">剩余 61 项 TODO 根因解剖（点击任意类别查看代表用例）</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">GSIM_IR 后端断言 = 0</span>
+        </div>
+        <div id="todo-bars" class="space-y-2.5"></div>
+        <div id="todo-detail" class="p-3 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--muted-foreground)]"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: RISC-V Cores & Throughput -->
+    <section id="tab-cores" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">L4a ServSoc（olofk/serv@f200eb2）</h2>
+            <span class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--success)] font-mono">40/40 PASS</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">FIRRTL</div><div class="font-mono font-semibold">1,350 L</div></div>
+            <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">前端 pure</div><div class="font-mono font-semibold">42.9 ms</div></div>
+            <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">GSIM 编译</div><div class="font-mono font-semibold">26 ms</div></div>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between"><span>初始节点 (943)</span><span class="font-mono">100%</span></div>
+            <div class="h-2.5 rounded bg-[var(--content)] overflow-hidden"><div class="h-full bg-[var(--chart-2)]" style="width:100%"></div></div>
+            <div class="flex justify-between"><span>优化后最终节点 (158 · dead-162 / alias-451)</span><span class="font-mono">16.8%</span></div>
+            <div class="h-2.5 rounded bg-[var(--content)] overflow-hidden"><div class="h-full bg-[var(--chart-1)]" style="width:16.8%"></div></div>
+            <div class="flex justify-between"><span>SuperNodes (10 · NO Loop! × 2)</span><span class="font-mono">1.1%</span></div>
+            <div class="h-2.5 rounded bg-[var(--content)] overflow-hidden"><div class="h-full bg-[var(--success)]" style="width:4%"></div></div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">L4b IbexSoc（lowRISC/ibex@35c95d7）</h2>
+            <span class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--success)] font-mono">40/40 PASS</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">FIRRTL</div><div class="font-mono font-semibold">9,086 L</div></div>
+            <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">前端 pure</div><div class="font-mono font-semibold">393.7 ms</div></div>
+            <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">GSIM 编译</div><div class="font-mono font-semibold">728 ms</div></div>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between"><span>初始节点 (8,044)</span><span class="font-mono">100%</span></div>
+            <div class="h-2.5 rounded bg-[var(--content)] overflow-hidden"><div class="h-full bg-[var(--chart-2)]" style="width:100%"></div></div>
+            <div class="flex justify-between"><span>优化后最终节点 (630 · dead-1,473 / alias-1,573)</span><span class="font-mono">7.8%</span></div>
+            <div class="h-2.5 rounded bg-[var(--content)] overflow-hidden"><div class="h-full bg-[var(--chart-1)]" style="width:7.8%"></div></div>
+            <div class="flex justify-between"><span>SuperNodes (64 · NO Loop! × 2)</span><span class="font-mono">0.8%</span></div>
+            <div class="h-2.5 rounded bg-[var(--content)] overflow-hidden"><div class="h-full bg-[var(--success)]" style="width:3%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Throughput charts -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">-O3 独立吞吐对比：GSIM vs Verilator 5.020（KHz）</h2>
+          <div class="flex gap-1.5 text-xs">
+            <button class="core-btn px-2.5 py-1 rounded border border-[var(--border)] chip-active" data-core="ibex">IbexSoc (干净单跑)</button>
+            <button class="core-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" data-core="serv">ServSoc</button>
+          </div>
+        </div>
+        <div id="throughput-chart" class="space-y-3.5"></div>
+        <p class="text-xs text-[var(--muted-foreground)]">注：含每 rep 重载 4,096 words SRAM 激励耗时；IbexSoc 在 <code class="font-mono">add / sll / lw</code> 显著快于 Verilator（1.16×–1.87×），<code class="font-mono">ld_st</code> 访存密集长用例为 0.73×。</p>
+      </div>
+
+      <!-- Coverage Summary -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2.5">
+        <h2 class="text-sm font-semibold">双覆盖率基线（L0–L3.5 + L-Neg 18 模块快照）</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="text-[var(--muted-foreground)]">Python 前端语句覆盖</div>
+            <div class="text-lg font-bold font-mono tabular-nums">67.9%</div>
+            <div class="text-[var(--muted-foreground)]">2,111 / 3,111 statements</div>
+          </div>
+          <div class="p-3 rounded bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="text-[var(--muted-foreground)]">Verilator 行覆盖 100%</div>
+            <div class="text-lg font-bold font-mono tabular-nums text-[var(--success)]">15 / 18</div>
+            <div class="text-[var(--muted-foreground)]">最低 HierParam 92.9%</div>
+          </div>
+          <div class="p-3 rounded bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="text-[var(--muted-foreground)]">Verilator 翻转覆盖 100%</div>
+            <div class="text-lg font-bold font-mono tabular-nums text-[var(--success)]">17 / 18</div>
+            <div class="text-[var(--muted-foreground)]">HierParam 97.3%</div>
+          </div>
+          <div class="p-3 rounded bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="text-[var(--muted-foreground)]">Verilator 分支覆盖 100%</div>
+            <div class="text-lg font-bold font-mono tabular-nums text-[var(--success)]">18 / 18</div>
+            <div class="text-[var(--muted-foreground)]">全部达 100.0%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Issues & Upstream Bugs -->
+    <section id="tab-issues" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-1.5 text-xs">
+          <button class="issue-filter px-3 py-1.5 rounded border border-[var(--border)] chip-active" data-kind="all">全部 (9)</button>
+          <button class="issue-filter px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-kind="upstream">上游 GSIM (5)</button>
+          <button class="issue-filter px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" data-kind="frontend">前端深坑 (4)</button>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)]">所有上游缺陷均以零修改方式显式规避</span>
+      </div>
+      <div id="issues-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- Tab 5: Feature Boundaries & Roadmap -->
+    <section id="tab-bounds" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">功能支持边界矩阵</h2>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <input id="bound-search" type="text" placeholder="搜索特性/门禁..." class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] w-44" />
+            <select id="bound-status" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">
+              <option value="all">全部状态</option>
+              <option value="supported">已支持</option>
+              <option value="gated">门禁拦截</option>
+              <option value="planned">规划中/未支持</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">特性 / 语法</th>
+                <th class="py-2 pr-3 font-medium">状态</th>
+                <th class="py-2 pr-3 font-medium">降低策略 / 门禁标签</th>
+                <th class="py-2 font-medium">说明</th>
+              </tr>
+            </thead>
+            <tbody id="bound-tbody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Roadmap -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+        <h2 class="text-sm font-semibold">后续三阶段演进路线图</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-md border border-[var(--border)] bg-[var(--content)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-[var(--primary)]">Phase A · C++ slang 原生迁移</span>
+              <span class="font-mono text-[var(--muted-foreground)]">P0</span>
+            </div>
+            <ul class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+              <li>按 <code class="font-mono">CPP_PORT_SPEC.md</code> 用 C++20 重写 6-Pass</li>
+              <li>直建 <code class="font-mono">gsim::Graph</code>，省掉 FIRRTL 文本序列化</li>
+              <li>Tarjan SCC 改显式迭代栈，根治栈深崩溃</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-md border border-[var(--border)] bg-[var(--content)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-[var(--chart-2)]">Phase B · 现代 SV 关键补齐</span>
+              <span class="font-mono text-[var(--muted-foreground)]">P1</span>
+            </div>
+            <ul class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+              <li>展开 <code class="font-mono">InterfacePortSymbol</code> / <code class="font-mono">modport</code></li>
+              <li>受控支持跨模块层次引用（覆盖 11 项 TODO）</li>
+              <li>评估多写口存储与动态位片写方案</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-md border border-[var(--border)] bg-[var(--content)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-[var(--success)]">Phase C · L5 大核与上游反哺</span>
+              <span class="font-mono text-[var(--muted-foreground)]">P2</span>
+            </div>
+            <ul class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+              <li>验证 <code class="font-mono">stuCore</code> / Rocket / BOOM 端到端吞吐</li>
+              <li>向上游 GSIM 提交 Bug #1/#2/#3 最小 PR</li>
+              <li>接入 CI 自动化双覆盖率与 456 回归</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---- Data ----
+    const pipelineSteps = [
+      { id: 'P0', name: 'pyslang 12.3', sub: 'Parse + Elaborate', desc: '复用工业级 IEEE 1800-2017/2023 前端完成宏展开、参数化例化、generate 展开与类型推导。', note: 'IbexSoc parse 仅 40.5 ms，import ~29.8 ms（迁 C++ 后归零）。' },
+      { id: 'P1', name: '门禁扫描', sub: '4-state / inout / initial', desc: '显式栈遍历 AST 执行 4 态字面量与运算符、casex/casez、inout、blackbox 与可执行 initial 拦截。', note: '接入静态死分支剪枝；--x-assign=error 为默认严格模式。' },
+      { id: 'P2', name: '符号与分层', sub: '_canon_type / cmem / sarr', desc: '统一解包 TypeAliasType/enum/struct packed；非压缩数组按“同步写合规→cmem，小数组/端口→标量化 __e<i>”分层。', note: '7 项既有存储回归保持 cmem；localparam 数组降为查表。' },
+      { id: 'P3', name: '过程块分析', sub: '单时钟 / 复位 / 锁存', desc: '强制单时钟 posedge；分类 async/sync_low/sync_high/none；位掩码粒度 must_bits 检测组合锁存器。', note: '规避 GSIM Bug #2/#3 及语义 #5；拆分多 always_ff 不重叠位段 reg。' },
+      { id: 'P4', name: '组合 DAG', sub: 'Tarjan SCC + 常量折叠', desc: '原子位区间切分、Tarjan SCC 检测真组合环、平衡二叉树归约超长结合律链、aux_stmts 传递裁剪与 _const_sigs 折叠。', note: '无驱动读取显式触发 UNDRIVEN_SIGNAL_ERROR，阻断 GSIM isAggr。' },
+      { id: 'P5', name: 'FIRRTL 3.3.0', sub: '子模块 + RMW + 发射', desc: 'emit_child_inputs 复用原子切片节点避免词级伪环；单写口 cmem 字节使能合并为 RMW 并在 when 内连接 write mport。', note: '精确对齐 GSIM pattern1/2 与 boundary #4。' },
+      { id: 'P6', name: 'GSIM → C++20', sub: '双 NO Loop! / -O3', desc: '零修改 GSIM 721428c 编译优化并生成 C++20 模型，clang++-19 -O3 构建与 Verilator 5.020 逐拍差分。', note: '驱动采用 static S<Top> dut 规避 Bug #1 memset 少乘 4。' }
+    ];
+
+    const r12Data = {
+      fir: { unit: 'L', rows: [ { name: 'Counter', r1: 19, r2: 14 }, { name: 'Alu', r1: 255, r2: 81 }, { name: 'BitOps', r1: 45, r2: 23 }, { name: 'SyncFsm', r1: 161, r2: 69 }, { name: 'SyncRstLow', r1: 25, r2: 20 }, { name: 'BusPack', r1: 28, r2: 20 } ] },
+      init: { unit: 'nodes', rows: [ { name: 'Counter', r1: 9, r2: 6 }, { name: 'Alu', r1: 129, r2: 68 }, { name: 'BitOps', r1: 22, r2: 14 }, { name: 'SyncFsm', r1: 82, r2: 48 }, { name: 'SyncRstLow', r1: 13, r2: 10 }, { name: 'BusPack', r1: 13, r2: 13 } ] },
+      alias: { unit: 'aliases', rows: [ { name: 'Counter', r1: 2, r2: 1 }, { name: 'Alu', r1: 55, r2: 5 }, { name: 'BitOps', r1: 5, r2: 1 }, { name: 'SyncFsm', r1: 36, r2: 9 }, { name: 'SyncRstLow', r1: 3, r2: 2 }, { name: 'BusPack', r1: 0, r2: 2 } ] },
+      gsim: { unit: 'ms', rows: [ { name: 'Counter', r1: 12, r2: 2 }, { name: 'Alu', r1: 25, r2: 4 }, { name: 'BitOps', r1: 21, r2: 2 }, { name: 'SyncFsm', r1: 37, r2: 3 }, { name: 'SyncRstLow', r1: 23, r2: 2 }, { name: 'BusPack', r1: 21, r2: 22 } ] }
+    };
+
+    const corpusEvo = {
+      all: [
+        { stage: '基线 (L0–L3)', total: 456, pass: 104, todo: 255, reject: 90, notop: 7 },
+        { stage: 'P0 补齐后', total: 456, pass: 279, todo: 83, reject: 87, notop: 7 },
+        { stage: 'M1–M4 当前', total: 456, pass: 311, todo: 61, reject: 77, notop: 7 }
+      ],
+      'sv-tests': [
+        { stage: '基线 (L0–L3)', total: 200, pass: 16, todo: 154, reject: 24, notop: 6 },
+        { stage: 'P0 补齐后', total: 200, pass: 153, todo: 14, reject: 27, notop: 6 },
+        { stage: 'M1–M4 当前', total: 200, pass: 167, todo: 9, reject: 18, notop: 6 }
+      ],
+      'yosys/simple': [
+        { stage: '基线 (L0–L3)', total: 94, pass: 37, todo: 28, reject: 29, notop: 0 },
+        { stage: 'P0 补齐后', total: 94, pass: 55, todo: 13, reject: 26, notop: 0 },
+        { stage: 'M1–M4 当前', total: 94, pass: 61, todo: 8, reject: 25, notop: 0 }
+      ],
+      'yosys/memories': [
+        { stage: '基线 (L0–L3)', total: 20, pass: 13, todo: 3, reject: 4, notop: 0 },
+        { stage: 'P0 补齐后', total: 20, pass: 14, todo: 2, reject: 4, notop: 0 },
+        { stage: 'M1–M4 当前', total: 20, pass: 14, todo: 2, reject: 4, notop: 0 }
+      ],
+      'verilator/t': [
+        { stage: '基线 (L0–L3)', total: 142, pass: 38, todo: 70, reject: 33, notop: 1 },
+        { stage: 'P0 补齐后', total: 142, pass: 57, todo: 54, reject: 30, notop: 1 },
+        { stage: 'M1–M4 当前', total: 142, pass: 69, todo: 42, reject: 30, notop: 1 }
+      ]
+    };
+
+    const todoCats = [
+      { key: 'driver', label: '严格驱动完整性门禁', count: 18, color: 'var(--chart-1)', detail: '测试用例本身含悬空信号或多驱动，主动拦截：UNDRIVEN_SIGNAL_ERROR (13，如 5.6.1--nonescaped-access.sv、t_assigndly_task.v)、部分位段 0 驱动 (4，如 t_bitsel_lvalue.v)、40000 路多驱动压测 (1，t_dfg_synth_multi_driver.v)。' },
+      { key: 'slang', label: 'slang 解析/标准诊断拒收', count: 15, color: 'var(--chart-2)', detail: '未进入 lowering 即被 slang 拒收：--std 1800-2023 (2)、--allow-genblk-reference (1)、旧式非标准写法/缺失宏/超 2³¹ 字节大对象等 (12，如 memory.v、t_langext_order.v、t_tri_gate.v)。' },
+      { key: 'iface', label: 'interface / modport & 跨模块引用', count: 11, color: 'var(--chart-3)', detail: '留待 Phase B：跨模块层次引用 (7，多为接口路径 t.intfs[0].slave_mp.valid)、InterfacePortSymbol 未展开 CRASH (3，25.3-interface.sv、t_interface_ar2a/b.v)、modport 结构数组 (1)。' },
+      { key: 'tail', label: 'SV 长尾 / 不可综合特性', count: 11, color: 'var(--chart-4)', detail: '零星 1–2 项长尾：UnpackedStructType 数组 (2)、非常量 for 边界/初值 (2)、函数内 WhileLoop (1)、Streaming (1)、RealLiteral (1)、StringLiteral 数组赋值 (1)、interconnect (1)、已驱动变量非 0 初值 retime.v (1)、无敏感表过程块 t_leak.v (1)。' },
+      { key: 'mem', label: '多写口 / 复杂存储写模式', count: 5, color: 'var(--chart-5)', detail: '超出单写口 cmem 契约：同拍多写地址 (3：aes_kexp128.v、wide_thru_priority.v、wide_write.v)、多过程块写同一 cmem (1：mem2reg_bounds_tern.v)、动态位片写 cmem (1：t_mem_slot.v)。' },
+      { key: 'rec', label: 'Python Tarjan 递归栈深', count: 1, color: 'var(--chart-6)', detail: '仅 1 项：verilator:t_dfg_hash_uniformity.v 在 emit_combinational_dag Tarjan DFS 触发 RecursionError，改显式栈或迁 C++ 即彻底消除。' }
+    ];
+
+    const throughputData = {
+      ibex: [
+        { test: 'rv32ui-p-add', reps: 87, gsim: 838.59, ver: 598.16, ratio: '1.40×' },
+        { test: 'rv32ui-p-sll', reps: 87, gsim: 803.31, ver: 691.16, ratio: '1.16×' },
+        { test: 'rv32ui-p-lw', reps: 91, gsim: 664.05, ver: 355.80, ratio: '1.87×' },
+        { test: 'rv32ui-p-ld_st', reps: 73, gsim: 1005.12, ver: 1381.62, ratio: '0.73×' }
+      ],
+      serv: [
+        { test: 'rv32ui-p-add', reps: 85, gsim: 9132.08, ver: 8740.15, ratio: '1.04×' },
+        { test: 'rv32ui-p-sll', reps: 73, gsim: 9060.42, ver: 8882.06, ratio: '1.02×' },
+        { test: 'rv32ui-p-lw', reps: 100, gsim: 7417.96, ver: 7132.43, ratio: '1.04×' },
+        { test: 'rv32ui-p-ld_st', reps: 29, gsim: 9663.25, ver: 9936.55, ratio: '0.97×' }
+      ]
+    };
+
+    const issuesData = [
+      { kind: 'upstream', badge: 'Bug #1 · 实锤', title: 'init() memset 少乘 sizeof(uint32_t)', loc: 'src/cppEmitter.cpp:1330,1333', cause: 'uint32_t* 相减得到元素数而非字节数，仅清零前 1/4 字节，末尾 memory[] 残留栈垃圾。', fix: '所有 C++ 驱动改用 static S<Top> dut（BSS 零初始化）并严格先写后读。' },
+      { kind: 'upstream', badge: 'Bug #2 · 实锤', title: '顶层 AsyncReset 仅首拍生效', loc: 'src/cppEmitter.cpp:359-371,854-859', cause: 'resetAll() 跳过 SUPER_ASYNC_RESET，且 set_arst() 未激活自身 supernode。', fix: '降级为 2 态周期精确 reg q_reg + q_eff = mux(arst_active, init, q_reg) + when arst_active。' },
+      { kind: 'upstream', badge: 'Bug #3 · 实锤', title: 'replicationOpt 误删派生异步复位节点', loc: 'src/replication.cpp:28-30,63-119', cause: '未把 resetNode 加入 mustNodes，低有效反相节点被复制为 $DUP_1 导致 subReset0 读恒 0。', fix: '同 Bug #2，彻底避开 SUPER_ASYNC_RESET。' },
+      { kind: 'upstream', badge: '边界 #4 · 契约', title: '顶层 connect 不包装 OP_WRITE_MEM', loc: 'src/AST2Graph.cpp:973-986 vs 1156-1162', cause: '只有 whenConnect 会将 NODE_WRITER 转换为写存储算子。', fix: '所有 write mport 写入一律包在 when en : 分支内（无条件写包 when UInt<1>(1) :）。' },
+      { kind: 'upstream', badge: '语义 #5 · 相位', title: 'resetAll() 在 subStep0() 之前执行', loc: 'src/cppEmitter.cpp:862-875', cause: '顶层 input rst 直连 regreset 会比普通输入提前 1 拍生效。', fix: '高有效顶层 rst 用 when rst；低有效 rst_n 用派生 wire __rst_hi 接 regreset（命中 subReset0）。' },
+      { kind: 'frontend', badge: '前端 · L3.5', title: 'Block 退出误丢弃外层 local_env', loc: 'v2fir_pyslang.py · lower_comb_block', cause: '内层 begin...end 修改外层变量后直接恢复旧 dict 快照，导致 Crc32 循环更新丢失。', fix: '退出 Block 时仅剔除内层新声明变量，保留外层已有符号的最新 SSA 节点。' },
+      { kind: 'frontend', badge: '前端 · L4b', title: "'0 / '1 无宽度字面量字符串误判", loc: 'v2fir_pyslang.py · _unbased_lit_is_ones', cause: '4 处使用 "1" in str(val) 判定全 1，把 1\'b0 误判为全 1、把 8\'d255 误判为 0。', fix: '统一改用 SVInt.hasUnknown / countZs() / countOnes()；IbexSoc 立即 0/40 → 30/40 PASS。' },
+      { kind: 'frontend', badge: '前端 · L4b', title: '多 always_ff 驱动同一 packed 寄存器', loc: 'v2fir_pyslang.py · _prepare_split_seq_regs', cause: 'ibex_fetch_fifo 3 个 always_ff 分别写 rdata_q[0..2]，触发重复 reg 与 FIRRTL last-connect 覆盖。', fix: '检测不重叠位段并拆为 <r>__bs<hi>_<lo> 子寄存器 + cat 重建；IbexSoc 达 40/40 PASS。' },
+      { kind: 'frontend', badge: '前端 · GSIM_IR', title: '子模块输入读整总线制造词级伪环', loc: 'v2fir_pyslang.py · emit_child_inputs', cause: 'multiplier.v 涟漪进位 CC[i] 未复用原子切片 CC__i_i，触发 GSIM splitArray.cpp:115 Panic。', fix: '持久化 comb_slice_intervals/comb_emitted_slice 并复用；TODO(GSIM_IR) 10 → 0。' }
+    ];
+
+    const boundaries = [
+      { feat: '模块层次 / 参数化 / generate for & if', status: 'supported', tag: '直接展开', desc: '支持 sym_to_key 消歧、空声明模块占位、未选中分支跳过' },
+      { feat: 'typedef / enum / struct packed（含嵌套）', status: 'supported', tag: '_canon_type / PackedPath', desc: '读写两侧复用字段 bitOffset 静态位段计算' },
+      { feat: '非压缩小数组 & 非压缩数组端口', status: 'supported', tag: 'ScalarArrayInfo (__e<i>)', desc: '无同步写且 <=256 标量化；端口统一扁平化；localparam 查表' },
+      { feat: '单写口 SRAM / RegFile（含字节使能）', status: 'supported', tag: 'cmem + RMW 合并', desc: '同拍同址多切片写合并为单个 read-modify-write 事务' },
+      { feat: 'inside / unique case inside / div / rem / foreach', status: 'supported', tag: '原生降级 / 展开', desc: 'pow 支持常量折叠；复合赋值解糖 LValueReference' },
+      { feat: '同步高/低复位 & 异步复位', status: 'supported', tag: 'subReset0 / q_eff mux', desc: '逐拍与 Verilator 0 误差对齐，零修改上游 GSIM' },
+      { feat: '多 always_ff 不重叠位段 packed 寄存器', status: 'supported', tag: '__bs<hi>_<lo> 拆分', desc: '重叠位段报 MULTI_DRIVER_ERROR，动态位段报 UNSUPPORTED_ERROR' },
+      { feat: '可综合纯 function 内联 & 深层 AST', status: 'supported', tag: 'MAX_FUNC_DEPTH=32', desc: '显式栈遍历 + 结合律长链平衡二叉树归约' },
+      { feat: '组合锁存器 / 组合环 / inout / 黑盒', status: 'gated', tag: 'LATCH / COMB_LOOP / INOUT / BLACKBOX', desc: '严格 Fail-Fast，绝不静默生成错误网表' },
+      { feat: '4 态 x/z / casex / casez / === / !==', status: 'gated', tag: 'FOUR_STATE_ERROR', desc: '默认 --x-assign=error；显式 =0 仅折叠普通 x，不放宽 z/?/inside' },
+      { feat: '多时钟域 / negedge / 非顶层时钟', status: 'gated', tag: 'MULTI_CLK_ERROR', desc: '仅接受单时钟 posedge 且来自本模块 input 端口' },
+      { feat: '无驱动信号 / 多写口同拍不同地址 / initial', status: 'gated', tag: 'UNDRIVEN / MULTI_WRITE_MEM / INITIAL_BLOCK', desc: '消除后端 isAggr 断言与竞态语义歧义' },
+      { feat: 'interface / modport / 跨模块层次引用', status: 'planned', tag: 'Phase B', desc: '当前 11 项 TODO（含 3 项 InterfacePortSymbol CRASH）' },
+      { feat: '多写口 cmem / 动态位片写存储 / UnpackedStruct', status: 'planned', tag: 'Phase B', desc: '当前 5+2 项 TODO，待后续按需扩展' },
+      { feat: '原生 C++ slang 直建 Graph / 迭代 Tarjan', status: 'planned', tag: 'Phase A', desc: '消除 Python import/文本开销与剩余 1 项栈深 CRASH' }
+    ];
+
+    // ---- Render Helpers ----
+    function renderPipeline(activeIdx = 0) {
+      const box = document.getElementById('pipeline-nodes');
+      box.innerHTML = pipelineSteps.map((st, i) => `
+        <button data-pidx="${i}" class="flex-1 text-left p-2.5 rounded-md border transition-colors ${i === activeIdx ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)]'}">
+          <div class="text-xs font-mono ${i === activeIdx ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${st.id}</div>
+          <div class="text-xs font-semibold truncate">${st.name}</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">${st.sub}</div>
+        </button>
+        ${i < pipelineSteps.length - 1 ? '<div class="flex items-center text-[var(--muted-foreground)] text-xs">→</div>' : ''}
+      `).join('');
+      const s = pipelineSteps[activeIdx];
+      document.getElementById('pipeline-detail').innerHTML = `
+        <div class="font-semibold">${s.id} · ${s.name}（${s.sub}）</div>
+        <div class="text-[var(--muted-foreground)]">${s.desc}</div>
+        <div class="text-[var(--primary)]">关键实证：${s.note}</div>
+      `;
+      box.querySelectorAll('button[data-pidx]').forEach(btn => {
+        btn.addEventListener('click', () => renderPipeline(Number(btn.dataset.pidx)));
+      });
+    }
+
+    function renderR12(metric = 'fir') {
+      const cfg = r12Data[metric];
+      const maxVal = Math.max(...cfg.rows.flatMap(r => [r.r1, r.r2]), 1);
+      document.getElementById('r12-chart').innerHTML = cfg.rows.map(r => {
+        const w1 = Math.max(2, (r.r1 / maxVal) * 100);
+        const w2 = Math.max(2, (r.r2 / maxVal) * 100);
+        return `
+          <div class="space-y-1 text-xs">
+            <div class="flex justify-between font-mono">
+              <span class="font-semibold">${r.name}</span>
+              <span class="text-[var(--muted-foreground)]">路线一 ${r.r1} vs 路线二 <strong class="text-[var(--primary)]">${r.r2}</strong> ${cfg.unit}</span>
+            </div>
+            <div class="space-y-1">
+              <div class="h-2.5 rounded bg-[var(--content)] overflow-hidden"><div class="bar-anim h-full bg-[var(--chart-4)] opacity-80" style="width:${w1}%"></div></div>
+              <div class="h-2.5 rounded bg-[var(--content)] overflow-hidden"><div class="bar-anim h-full bg-[var(--primary)]" style="width:${w2}%"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('') + `<div class="flex gap-4 text-xs text-[var(--muted-foreground)] pt-1"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-4)] opacity-80"></span>路线一 (sv2v+Yosys)</span><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--primary)]"></span>路线二 (pyslang)</span></div>`;
+    }
+
+    function renderAuditEvo(key = 'all') {
+      const rows = corpusEvo[key];
+      const W = 540, H = 220, padL = 42, padB = 34, padT = 18, padR = 16;
+      const chartW = W - padL - padR, chartH = H - padT - padB;
+      const total = rows[0].total;
+      const bw = 92;
+      const gap = (chartW - bw * rows.length) / (rows.length + 1);
+      const bars = rows.map((r, i) => {
+        const x = padL + gap + i * (bw + gap);
+        const hP = (r.pass / total) * chartH;
+        const hT = (r.todo / total) * chartH;
+        const hR = (r.reject / total) * chartH;
+        const hN = (r.notop / total) * chartH;
+        let y = padT + chartH;
+        const seg = (h, fill) => {
+          y -= h;
+          return h > 0 ? `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${fill}" rx="1"/>` : '';
+        };
+        const pct = ((r.pass / r.total) * 100).toFixed(1) + '%';
+        return `
+          ${seg(hP, 'var(--success)')}
+          ${seg(hT, 'var(--warning)')}
+          ${seg(hR, 'var(--chart-4)')}
+          ${seg(hN, 'var(--muted-foreground)')}
+          <text x="${x + bw / 2}" y="${padT + chartH - hP / 2 + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--primary-foreground)">${r.pass > 14 ? r.pass : ''}</text>
+          <text x="${x + bw / 2}" y="${padT - 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${r.pass} (${pct})</text>
+          <text x="${x + bw / 2}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${r.stage}</text>
+        `;
+      }).join('');
+      document.getElementById('audit-evo-chart').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[600px] h-auto">
+          <line x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}" stroke="var(--border)" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + chartH}" stroke="var(--border)" stroke-width="1"/>
+          <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${total}</text>
+          <text x="${padL - 6}" y="${padT + chartH / 2 + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${Math.round(total / 2)}</text>
+          <text x="${padL - 6}" y="${padT + chartH + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">0</text>
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function renderTodoBars(activeKey = 'driver') {
+      const box = document.getElementById('todo-bars');
+      box.innerHTML = todoCats.map(c => {
+        const pct = ((c.count / 61) * 100).toFixed(1);
+        const w = Math.max(2, (c.count / 18) * 100);
+        return `
+          <button data-tkey="${c.key}" class="w-full text-left p-2 rounded border transition-colors ${c.key === activeKey ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-transparent hover:bg-[var(--content)]'}">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium">${c.label}</span>
+              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${c.count} 项 (${pct}%)</span>
+            </div>
+            <div class="h-2.5 rounded bg-[var(--content)] overflow-hidden">
+              <div class="bar-anim h-full rounded" style="width:${w}%; background:${c.color}"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+      const act = todoCats.find(c => c.key === activeKey);
+      document.getElementById('todo-detail').innerHTML = `<strong class="text-[var(--foreground)]">${act.label}（${act.count} 项）：</strong>${act.detail}`;
+      box.querySelectorAll('button[data-tkey]').forEach(btn => {
+        btn.addEventListener('click', () => renderTodoBars(btn.dataset.tkey));
+      });
+    }
+
+    function renderThroughput(core = 'ibex') {
+      const rows = throughputData[core];
+      const maxVal = Math.max(...rows.flatMap(r => [r.gsim, r.ver]));
+      document.getElementById('throughput-chart').innerHTML = rows.map(r => {
+        const wg = (r.gsim / maxVal) * 100;
+        const wv = (r.ver / maxVal) * 100;
+        const faster = r.gsim >= r.ver;
+        return `
+          <div class="space-y-1 text-xs">
+            <div class="flex flex-wrap justify-between gap-2 font-mono">
+              <span class="font-semibold">${r.test} <span class="text-[var(--muted-foreground)] font-normal">(reps=${r.reps})</span></span>
+              <span>GSIM <strong>${r.gsim.toLocaleString()}</strong> vs Verilator ${r.ver.toLocaleString()} KHz · <strong class="${faster ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${r.ratio}</strong></span>
+            </div>
+            <div class="space-y-1">
+              <div class="h-3 rounded bg-[var(--content)] overflow-hidden"><div class="bar-anim h-full bg-[var(--primary)]" style="width:${wg}%"></div></div>
+              <div class="h-3 rounded bg-[var(--content)] overflow-hidden"><div class="bar-anim h-full bg-[var(--chart-2)] opacity-75" style="width:${wv}%"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('') + `<div class="flex gap-4 text-xs text-[var(--muted-foreground)] pt-1"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--primary)]"></span>GSIM (-O3)</span><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-2)] opacity-75"></span>Verilator 5.020 (-O3)</span></div>`;
+    }
+
+    function renderIssues(kind = 'all') {
+      const list = kind === 'all' ? issuesData : issuesData.filter(x => x.kind === kind);
+      document.getElementById('issues-grid').innerHTML = list.map(it => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded font-mono border border-[var(--border)] bg-[var(--content)] ${it.kind === 'upstream' ? 'text-[var(--warning)]' : 'text-[var(--primary)]'}">${it.badge}</span>
+            <code class="font-mono text-[var(--muted-foreground)]">${it.loc}</code>
+          </div>
+          <div class="text-sm font-semibold">${it.title}</div>
+          <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">根因：</strong>${it.cause}</div>
+          <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]"><strong class="text-[var(--success)]">解法：</strong>${it.fix}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderBoundaries() {
+      const q = document.getElementById('bound-search').value.trim().toLowerCase();
+      const st = document.getElementById('bound-status').value;
+      const badgeMap = {
+        supported: '<span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--success)]">已支持</span>',
+        gated: '<span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--warning)]">门禁拦截</span>',
+        planned: '<span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--primary)]">规划中</span>'
+      };
+      const filtered = boundaries.filter(b => {
+        if (st !== 'all' && b.status !== st) return false;
+        if (!q) return true;
+        return (b.feat + b.tag + b.desc).toLowerCase().includes(q);
+      });
+      document.getElementById('bound-tbody').innerHTML = filtered.map(b => `
+        <tr class="hover:bg-[var(--content)]">
+          <td class="py-2 pr-3 font-medium whitespace-nowrap">${b.feat}</td>
+          <td class="py-2 pr-3 whitespace-nowrap">${badgeMap[b.status]}</td>
+          <td class="py-2 pr-3 font-mono text-[var(--code-foreground)]">${b.tag}</td>
+          <td class="py-2 text-[var(--muted-foreground)]">${b.desc}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="4" class="py-4 text-center text-[var(--muted-foreground)]">无匹配项</td></tr>`;
+    }
+
+    // ---- Events ----
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${target}`));
+      });
+    });
+    document.getElementById('r12-metric').addEventListener('change', e => renderR12(e.target.value));
+    document.getElementById('corpus-filter').addEventListener('change', e => renderAuditEvo(e.target.value));
+    document.querySelectorAll('.core-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.core-btn').forEach(b => {
+          b.classList.toggle('chip-active', b === btn);
+          b.classList.toggle('bg-[var(--content)]', b !== btn);
+        });
+        renderThroughput(btn.dataset.core);
+      });
+    });
+    document.querySelectorAll('.issue-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.issue-filter').forEach(b => {
+          b.classList.toggle('chip-active', b === btn);
+          b.classList.toggle('bg-[var(--card)]', b !== btn);
+        });
+        renderIssues(btn.dataset.kind);
+      });
+    });
+    document.getElementById('bound-search').addEventListener('input', renderBoundaries);
+    document.getElementById('bound-status').addEventListener('change', renderBoundaries);
+
+    const tbtn = document.getElementById('theme-toggle');
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+    if (tbtn) tbtn.addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+    // ---- Init ----
+    renderPipeline(0);
+    renderR12('fir');
+    renderAuditEvo('all');
+    renderTodoBars('driver');
+    renderThroughput('ibex');
+    renderIssues('all');
+    renderBoundaries();
+  </script>
+</body>
+</html>
