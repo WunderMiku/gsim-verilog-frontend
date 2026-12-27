@@ -1,3 +1,5 @@
+> **声明**：本仓库仅为技术路线探索与实验记录，不构成任何工程质量保证或生产可用性承诺。
+
 # gsim-verilog-frontend
 
 面向 [GSIM](https://github.com/OpenXiangShan/gsim)（`master-2026-12-23-721428c`）的 SystemVerilog / Verilog 前端研究与验证工程。  
